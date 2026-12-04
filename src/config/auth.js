@@ -12,6 +12,13 @@ export const createAuth = () => {
     secret: process.env.BETTER_AUTH_SECRET,
     baseURL: process.env.BETTER_AUTH_URL,
     trustedOrigins: ["http://localhost:3000"],
+    advanced: {
+      defaultCookieAttributes: {
+        sameSite: "none",
+        secure: true,
+        httpOnly: true,
+      },
+    },
 
     emailAndPassword: {
       enabled: true,
