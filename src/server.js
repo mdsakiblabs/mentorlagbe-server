@@ -19,7 +19,12 @@ dotenv.config();
 const app = express();
 
 // CORS middleware
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
 
 // Test route
 app.get("/", (req, res) => {
