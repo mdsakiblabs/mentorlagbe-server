@@ -28,6 +28,31 @@ export const getPendingTuitions = async (req, res) => {
   }
 };
 
+// Get all tuitions - Admin only
+export const getAllTuitions = async (req, res) => {
+  try {
+    const { tuitions } = getCollections();
+
+    const allTuitions = await tuitions
+      .find({})
+      .sort({ createdAt: -1 })
+      .toArray();
+
+    res.status(200).json({
+      success: true,
+      total: allTuitions.length,
+      data: allTuitions,
+    });
+  } catch (error) {
+    console.error("Get all tuitions error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch tuition listings.",
+    });
+  }
+};
+
 // Approve or reject a tuition - Admin only
 export const updateTuitionApproval = async (req, res) => {
   try {

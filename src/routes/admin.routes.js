@@ -4,6 +4,7 @@ import {
   getPendingTuitions,
   updateTuitionApproval,
   getAllPayments,
+  getAllTuitions,
   getAllUsers,
   updateUserRole,
   getAdminStats,
@@ -15,6 +16,8 @@ const router = express.Router();
 
 // Get pending tuitions - Admin only
 router.get("/pending-tuitions", verifyToken, verifyAdmin, getPendingTuitions);
+
+router.get("/tuitions", verifyToken, verifyAdmin, getAllTuitions);
 
 router.get("/payments", verifyToken, verifyAdmin, getAllPayments);
 
