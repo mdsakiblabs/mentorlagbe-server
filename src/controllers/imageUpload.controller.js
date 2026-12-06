@@ -1,5 +1,6 @@
-import { uploadImageToImgBB } from "../services/imageUpload.service.js";
+import { uploadImageToCloudinary } from "../services/imageUpload.service.js";
 import { fileTypeFromBuffer } from "file-type";
+
 // Upload image
 export const uploadImage = async (req, res) => {
   try {
@@ -21,7 +22,7 @@ export const uploadImage = async (req, res) => {
       });
     }
 
-    const imageUrl = await uploadImageToImgBB(req.file.buffer, fileType.ext);
+    const imageUrl = await uploadImageToCloudinary(req.file.buffer);
 
     res.status(200).json({
       success: true,

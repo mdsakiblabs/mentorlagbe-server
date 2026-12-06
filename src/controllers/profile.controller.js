@@ -1,6 +1,46 @@
 import { ObjectId } from "mongodb";
 import { getCollections } from "../config/collections.js";
 
+// Get logged-in user's profile
+export const getMyProfile = async (req, res) => {
+  try {
+    const { users } = getCollections();
+
+    const user = await users.findOne(
+      { _id: new ObjectId(req.user.id) },
+      {
+        projection: {
+          name: 1,
+          email: 1,
+          phone: 1,
+          bio: 1,
+          image: 1,
+          role: 1,
+          plan: 1,
+        },
+      },
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User profile not found.",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: user,
+    });
+  } catch (error) {
+    console.error("Get profile error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch profile.",
+    });
+  }
+};
 // Update logged-in user's profile
 export const updateProfile = async (req, res) => {
   try {

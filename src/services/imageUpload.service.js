@@ -1,37 +1,41 @@
 import "dotenv/config";
+import { v2 as cloudinary } from "cloudinary";
 
-// Upload image to ImgBB
-export const uploadImageToImgBB = async (imageBuffer, extension) => {
-  const formData = new FormData();
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
-  const imageBlob = new Blob([imageBuffer]);
-
-  if (!process.env.IMGBB_API_KEY) {
-    throw new Error("ImgBB API key is not configured.");
+// Upload image to Cloudinary
+export const uploadImageToCloudinary = (imageBuffer) => {
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
+    throw new Error("Cloudinary credentials are not configured.");
   }
 
-  formData.append("image", imageBlob, `image.${extension}`);
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: "mentorlagbe",
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error) {
+          return reject(error);
+        }
 
-  const response = await fetch(
-    `https://api.imgbb.com/1/upload?key=${process.env.IMGBB_API_KEY}`,
-    {
-      method: "POST",
-      body: formData,
-      signal: AbortSignal.timeout(15000),
-    },
-  );
+        if (!result?.secure_url) {
+          return reject(new Error("Cloudinary image upload failed."));
+        }
 
-  let result;
+        resolve(result.secure_url);
+      },
+    );
 
-  try {
-    result = await response.json();
-  } catch {
-    throw new Error("Invalid response received from ImgBB.");
-  }
-
-  if (!response.ok || !result.success || !result.data?.url) {
-    throw new Error(result.error?.message || "Image upload failed.");
-  }
-
-  return result.data.url;
+    uploadStream.end(imageBuffer);
+  });
 };
